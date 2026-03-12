@@ -1,0 +1,24 @@
+# Python #
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Environments #
+venv/
+env/
+env.bak/
+drlVenv/
+
+# IDE #
+.vscode/
+.idea/
+
+# Temporary / Scratchpad files #
+bruteforce.py
+bruteforce_slip.py
+find_params.py
+solve_exact.py
+test_hypothesis.py
+test_rl.py

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridWorld Policy Evaluation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>GridWorld Policy Evaluation</h1>
+        
+        <div class="controls">
+            <label for="grid-size">Grid Size (n x n):</label>
+            <input type="number" id="grid-size" min="5" max="9" value="7">
+            <button id="generate-btn">Generate Grid</button>
+        </div>
+        
+        <p class="instructions" id="instructions">
+            Step 1: Click a cell to set the Start Point (Green).
+        </p>
+
+        <div id="interactive-section">
+            <div id="grid-container" class="grid-container interactive-grid"></div>
+            
+            <div class="actions">
+                <button id="calculate-btn" disabled>Calculate V(s) & &pi;(s)</button>
+                <button id="reset-btn">Reset</button>
+            </div>
+        </div>
+
+        <div id="result-section" style="display: none;">
+            <div class="result-grids">
+                <div class="result-box">
+                    <h3>Value Matrix</h3>
+                    <div class="axis-wrapper">
+                        <div id="value-y-axis" class="y-axis"></div>
+                        <div id="value-grid" class="grid-container result-grid"></div>
+                    </div>
+                    <div id="value-x-axis" class="x-axis"></div>
+                </div>
+                
+                <div class="result-box">
+                    <h3>Policy Matrix</h3>
+                    <div class="axis-wrapper">
+                        <div id="policy-y-axis" class="y-axis"></div>
+                        <div id="policy-grid" class="grid-container result-grid"></div>
+                    </div>
+                    <div id="policy-x-axis" class="x-axis"></div>
+                </div>
+            </div>
+            
+            <div class="actions result-actions">
+                <button id="new-run-btn">Run Another Grid</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

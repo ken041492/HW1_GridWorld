@@ -1,0 +1,294 @@
+:root {
+    --bg-color: #0f172a;
+    --panel-bg: #1e293b;
+    --text-color: #f8fafc;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --border-color: #334155;
+    
+    /* Interactive grid colors */
+    --cell-empty: #334155;
+    --cell-hover: #475569;
+    --cell-start: #22c55e;
+    --cell-end: #ef4444;
+    --cell-obstacle: #64748b;
+
+    /* Result grid colors */
+    --res-cell-bg: #ffffff;
+    --res-cell-border: #0ea5e9;
+    --res-cell-text: #0f172a;
+    --res-obstacle-bg: #71717a;
+    --res-obstacle-border: #52525b;
+}
+
+body {
+    margin: 0;
+    padding: 2rem 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+.container {
+    background: var(--panel-bg);
+    padding: 2.5rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    width: 95%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 2.2rem;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 2rem;
+}
+
+.controls, .actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.result-actions {
+    margin-top: 2rem;
+}
+
+input[type="number"] {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: white;
+    padding: 0.6rem;
+    border-radius: 8px;
+    width: 70px;
+    text-align: center;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+input[type="number"]:focus {
+    border-color: var(--accent);
+}
+
+button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+}
+
+button:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+button:disabled {
+    background: #475569;
+    color: #94a3b8;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+#reset-btn {
+    background: #475569;
+    box-shadow: none;
+}
+#reset-btn:hover:not(:disabled) {
+    background: #64748b;
+}
+
+.instructions {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    width: 100%;
+    max-width: 800px;
+    text-align: center;
+    box-sizing: border-box;
+    font-size: 1.1rem;
+    color: #cbd5e1;
+    border-left: 4px solid var(--accent);
+}
+
+/* Interactive Grid */
+.grid-container {
+    display: grid;
+    gap: 0px; 
+}
+
+.interactive-grid {
+    gap: 6px;
+    margin-bottom: 2rem;
+}
+
+.interactive-grid .cell {
+    width: 65px;
+    height: 65px;
+    background: var(--cell-empty);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.interactive-grid .cell:hover {
+    background: var(--cell-hover);
+    transform: scale(1.05);
+    z-index: 10;
+}
+
+.interactive-grid .cell.start { background: var(--cell-start) !important; color: white; box-shadow: 0 0 15px rgba(34, 197, 94, 0.4); }
+.interactive-grid .cell.end { background: var(--cell-end) !important; color: white; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
+.interactive-grid .cell.obstacle { background: var(--cell-obstacle) !important; cursor: not-allowed; }
+.interactive-grid .cell.obstacle:hover { transform: none; }
+
+
+/* Result Grids */
+.result-grids {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    width: 100%;
+    flex-wrap: wrap;
+    background: #fff; /* Display on white background for the plot look */
+    padding: 2rem;
+    border-radius: 8px;
+    color: #000;
+}
+
+.result-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.result-box h3 {
+    color: #0f172a;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    font-family: Arial, sans-serif;
+}
+
+.axis-wrapper {
+    display: flex;
+    align-items: stretch;
+}
+
+.y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding-right: 15px;
+    border-right: 2px solid #000;
+    margin-right: 10px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+.x-axis {
+    display: flex;
+    justify-content: space-around;
+    padding-top: 10px;
+    margin-left: 27px; /* Account for y-axis space */
+    font-size: 14px;
+    width: 100%;
+    font-family: Arial, sans-serif;
+}
+
+.x-label, .y-label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #000;
+}
+
+.y-label {
+    height: 55px; /* Must match result-grid cell height */
+}
+
+.x-label {
+    width: 55px; /* Must match result-grid cell width */
+}
+
+.result-grid {
+    gap: 0; 
+    border: 2px solid #0284c7;
+}
+
+.result-grid .cell {
+    width: 55px;
+    height: 55px;
+    background: var(--res-cell-bg);
+    border: 1px solid var(--res-cell-border);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.result-grid .cell.obstacle { 
+    background: var(--res-obstacle-bg) !important; 
+    border-color: var(--res-obstacle-border);
+}
+
+.result-grid .cell.end {
+    background: rgba(239, 68, 68, 0.15) !important; /* light red highlight for goal */
+    border-color: #f87171;
+}
+
+.cell-value {
+    font-size: 0.85rem;
+    color: var(--res-cell-text);
+}
+
+.result-grid .cell.end .cell-value {
+    color: #991b1b;
+    font-weight: 700;
+}
+
+.cell-policy {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: var(--res-cell-text);
+}
+
+.result-grid .cell.end .cell-policy {
+    color: #991b1b;
+}
+
+.cell-policy.arrows {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+}
