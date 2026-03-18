@@ -3,18 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GridWorld Policy Evaluation</title>
+    <title>GridWorld Value Iteration</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="container">
-        <h1>GridWorld Policy Evaluation</h1>
+        <h1>GridWorld Value Iteration</h1>
+        
+        <div class="settings-panel">
+            <div class="slider-group">
+                <div class="slider-header">
+                    <label>Grid Size (n x n)</label>
+                    <span class="val-display" id="val-grid-size">5</span>
+                </div>
+                <input type="range" id="grid-size" min="3" max="15" value="5" step="1">
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-header">
+                    <label>Goal Reward (<span style="color:#4ade80">+</span>)</label>
+                    <span class="val-display" id="val-r-goal">10</span>
+                </div>
+                <input type="range" id="r-goal" min="0" max="50" value="10" step="1">
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-header">
+                    <label>Obstacle/Bound Penalty (<span style="color:#ef4444">-</span>)</label>
+                    <span class="val-display" id="val-r-obs">-1</span>
+                </div>
+                <input type="range" id="r-obs" min="-10" max="0" value="-1" step="0.5">
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-header">
+                    <label>Step Penalty (<span style="color:#ef4444">-</span>)</label>
+                    <span class="val-display" id="val-r-step">-0.1</span>
+                </div>
+                <input type="range" id="r-step" min="-5" max="0" value="-0.1" step="0.1">
+            </div>
+            
+            <div class="slider-group">
+                <div class="slider-header">
+                    <label>Discount Factor (&gamma;)</label>
+                    <span class="val-display" id="val-gamma">0.9</span>
+                </div>
+                <input type="range" id="gamma" min="0.1" max="1.0" value="0.9" step="0.05">
+            </div>
+        </div>
         
         <div class="controls">
-            <label for="grid-size">Grid Size (n x n):</label>
-            <input type="number" id="grid-size" min="5" max="9" value="7">
-            <button id="generate-btn">Generate Grid</button>
+            <button id="generate-btn">Generate Initial Grid</button>
         </div>
         
         <p class="instructions" id="instructions">
@@ -26,7 +66,7 @@
             
             <div class="actions">
                 <button id="calculate-btn" disabled>Calculate V(s) & &pi;(s)</button>
-                <button id="reset-btn">Reset</button>
+                <button id="reset-btn">Reset Grid Items</button>
             </div>
         </div>
 
@@ -52,7 +92,7 @@
             </div>
             
             <div class="actions result-actions">
-                <button id="new-run-btn">Run Another Grid</button>
+                <button id="new-run-btn">Run Another Layout</button>
             </div>
         </div>
     </div>

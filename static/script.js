@@ -1,5 +1,16 @@
 document.addEventListener('DOMContentLoaded', () => {
     const gridSizeInput = document.getElementById('grid-size');
+    const rGoalInput = document.getElementById('r-goal');
+    const rObsInput = document.getElementById('r-obs');
+    const rStepInput = document.getElementById('r-step');
+    const gammaInput = document.getElementById('gamma');
+
+    const valGridSize = document.getElementById('val-grid-size');
+    const valRGoal = document.getElementById('val-r-goal');
+    const valRObs = document.getElementById('val-r-obs');
+    const valRStep = document.getElementById('val-r-step');
+    const valGamma = document.getElementById('val-gamma');
+
     const generateBtn = document.getElementById('generate-btn');
     const calculateBtn = document.getElementById('calculate-btn');
     const resetBtn = document.getElementById('reset-btn');
@@ -19,13 +30,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const polYAxis = document.getElementById('policy-y-axis');
     const polXAxis = document.getElementById('policy-x-axis');
 
-    let n = 7;
-    let state = 'SELECT_START'; 
+    // Bind slider values to text displays
+    const bindSlider = (input, disp) => {
+        input.addEventListener('input', () => { disp.textContent = input.value; });
+    };
+    bindSlider(gridSizeInput, valGridSize);
+    bindSlider(rGoalInput, valRGoal);
+    bindSlider(rObsInput, valRObs);
+    bindSlider(rStepInput, valRStep);
+    bindSlider(gammaInput, valGamma);
+
+    let n = 5;
+    let state = 'SELECT_START'; // SELECT_START, SELECT_END, SELECT_OBSTACLES, DONE
     let startPoint = null;
     let endPoint = null;
     let obstacles = [];
-    
-    // Quick lookup for interactive cells by their x,y
+    let interactiveCells = [];
+
     const getInteractiveCell = (x, y) => document.querySelector(`#grid-container .cell[data-x="${x}"][data-y="${y}"]`);
 
     const resetSelection = () => {
@@ -39,11 +60,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateInstructions = () => {
         if (state === 'SELECT_START') {
-            instructions.innerHTML = 'Step 1: Click a cell to set the <strong>Start Point (Green)</strong> (or skip direct to End using Spacebar).';
+            instructions.innerHTML = 'Step 1: Click a cell to set the <strong>Start Point (Green)</strong>.';
         } else if (state === 'SELECT_END') {
-            instructions.innerHTML = 'Step 2: Click a cell to set the <strong>End Point (Red)</strong> (Goal).';
+            instructions.innerHTML = 'Step 2: Click a cell to set the <strong>End Point (Red)</strong>.';
         } else if (state === 'SELECT_OBSTACLES') {
             instructions.innerHTML = `Step 3: Click cells to set <strong>Obstacles (Grey)</strong>. Click "Calculate" when ready.`;
+        } else if (state === 'DONE') {
+            instructions.innerHTML = 'Calculation Complete. Displaying <strong>Value Matrix</strong> and <strong>Policy Matrix</strong>.';
         }
     };
 
@@ -56,22 +79,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         gridContainer.innerHTML = '';
         gridContainer.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        interactiveCells = [];
 
         // Render top-down in DOM
         for (let r = 0; r < n; r++) {
             let y = n - 1 - r; // y=0 is at the bottom
+            let row = [];
             for (let c = 0; c < n; c++) {
                 let x = c;     // x=0 is at the left
                 const cell = document.createElement('div');
                 cell.classList.add('cell');
                 cell.dataset.x = x;
                 cell.dataset.y = y;
-                cell.textContent = r * n + c + 1; // 從左到右，上到下編號
+                cell.textContent = (r * n + c + 1).toString(); // 從左到右，上到下編號
                 cell.style.fontSize = "1.2rem";
                 cell.style.fontWeight = "600";
+                
                 cell.addEventListener('click', () => handleCellClick(x, y));
                 gridContainer.appendChild(cell);
+                row.push(cell);
             }
+            // we don't strictly need interactiveCells structured nicely if we use document.querySelector
+            interactiveCells.push(row); 
         }
         
         interactiveSection.style.display = 'block';
@@ -80,23 +109,24 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const handleCellClick = (x, y) => {
+        if (state === 'DONE') return;
+
         const cell = getInteractiveCell(x, y);
 
         if (cell.classList.contains('start') || cell.classList.contains('end') || cell.classList.contains('obstacle')) {
-            return;
+            return; // Ignore already selected cells
         }
 
         if (state === 'SELECT_START') {
             cell.classList.add('start');
             startPoint = { x, y };
             state = 'SELECT_END';
-            calculateBtn.disabled = false;
             updateInstructions();
         } else if (state === 'SELECT_END') {
             cell.classList.add('end');
             endPoint = { x, y };
             state = 'SELECT_OBSTACLES';
-            calculateBtn.disabled = false; // allow calculate since End is set
+            calculateBtn.disabled = false; // We can calculate now
             updateInstructions();
         } else if (state === 'SELECT_OBSTACLES') {
             cell.classList.add('obstacle');
@@ -105,12 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const calculateValues = async () => {
-        if (!startPoint) {
-           startPoint = {x: -1, y: -1}; 
-        }
-        if (!endPoint) {
-           endPoint = {x: -1, y: -1}; 
-        }
+        if (!startPoint || !endPoint) return;
 
         calculateBtn.disabled = true;
         calculateBtn.innerHTML = 'Calculating...';
@@ -123,17 +148,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     n: n,
                     start: startPoint,
                     end: endPoint,
-                    obstacles: obstacles
+                    obstacles: obstacles,
+                    r_goal: parseFloat(rGoalInput.value),
+                    r_obs: parseFloat(rObsInput.value),
+                    r_step: parseFloat(rStepInput.value),
+                    gamma: parseFloat(gammaInput.value)
                 })
             });
 
             const data = await response.json();
             
-            displayResults(data.V, data.pi);
+            displayResults(data.V, data.pi, data.optimal_path || []);
             
             interactiveSection.style.display = 'none';
             resultSection.style.display = 'block';
-            instructions.innerHTML = 'Calculation Complete. Displaying <strong>Value Matrix</strong> and <strong>Policy Matrix</strong>.';
+            state = 'DONE';
+            updateInstructions();
         } catch (error) {
             console.error('Error fetching calculation:', error);
             alert('An error occurred during calculation.');
@@ -143,21 +173,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const displayResults = (V, pi) => {
+    const displayResults = (V, pi, optimalPath) => {
         buildResultGrid(valGrid, n);
         buildResultGrid(polGrid, n);
         
         buildAxes(valXAxis, valYAxis, n);
         buildAxes(polXAxis, polYAxis, n);
 
+        let pathSet = new Set(optimalPath.map(p => `${p.x},${p.y}`));
+
         for (let y = 0; y < n; y++) {
             for (let x = 0; x < n; x++) {
                 const valCell = document.querySelector(`#value-grid .cell[data-x="${x}"][data-y="${y}"]`);
                 const polCell = document.querySelector(`#policy-grid .cell[data-x="${x}"][data-y="${y}"]`);
 
-                const isObstacle = obstacles.some(obs => obs.x === x && obs.y === y) || 
-                                   (startPoint.x === x && startPoint.y === y && getInteractiveCell(x,y).classList.contains('obstacle'));
+                const isObstacle = obstacles.some(obs => obs.x === x && obs.y === y);
+                const isStart = (startPoint.x === x && startPoint.y === y);
                 const isEnd = (endPoint.x === x && endPoint.y === y);
+                const isPath = pathSet.has(`${x},${y}`);
 
                 if (isObstacle) {
                     valCell.classList.add('obstacle');
@@ -170,21 +203,38 @@ document.addEventListener('DOMContentLoaded', () => {
                     polCell.classList.add('end');
                 }
 
-                // Append Value text
+                if (isPath && !isObstacle && !isEnd) {
+                    valCell.classList.add('path-cell');
+                    polCell.classList.add('path-cell');
+                }
+
+                // Append Value text (V)
                 const valDiv = document.createElement('div');
                 valDiv.classList.add('cell-value');
-                valDiv.textContent = V[y][x].toFixed(2); // 保留兩位小數
+                valDiv.textContent = V[y][x].toFixed(2);
                 valCell.appendChild(valDiv);
 
-                // Append Policy text
+                // Append Policy text (Arrows)
                 if (isEnd) {
                     const polDiv = document.createElement('div');
-                    polDiv.classList.add('cell-policy');
+                    polDiv.classList.add('cell-policy', 'solid-arrow'); // Use solid class for opacity 1
                     polDiv.innerHTML = '<span style="font-size: 1.2rem;">★</span>';
                     polCell.appendChild(polDiv);
-                } else if (!isObstacle) {
+                } else if (isStart) {
+                    const titleDiv = document.createElement('div');
+                    titleDiv.textContent = "START";
+                    titleDiv.style.fontSize = "0.55rem";
+                    titleDiv.style.fontWeight = "bold";
+                    
                     const polDiv = document.createElement('div');
-                    polDiv.classList.add('cell-policy', 'arrows');
+                    polDiv.classList.add('cell-policy', 'arrows', isPath ? 'solid-arrow' : 'faded-arrow');
+                    polDiv.innerHTML = formatArrows(pi[y][x]);
+                    
+                    polCell.appendChild(titleDiv);
+                    polCell.appendChild(polDiv);
+                } else {
+                    const polDiv = document.createElement('div');
+                    polDiv.classList.add('cell-policy', 'arrows', isPath ? 'solid-arrow' : 'faded-arrow');
                     polDiv.innerHTML = formatArrows(pi[y][x]);
                     polCell.appendChild(polDiv);
                 }
@@ -196,7 +246,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!piChars || piChars.length === 0) return '';
         let svgContent = '';
         
-        // Draw a central dot to smoothly connect multiple branching arrows together
         if (piChars.length > 1) {
             svgContent += `<circle cx="25" cy="25" r="3" fill="currentColor"/>`;
         }
@@ -225,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         
-        return `<svg viewBox="0 0 50 50" width="80%" height="80%" style="display: block; color: var(--res-cell-text); margin: auto;">${svgContent}</svg>`;
+        return `<svg viewBox="0 0 50 50" width="80%" height="80%" style="display: block; color: inherit; margin: auto;">${svgContent}</svg>`;
     };
 
     const buildResultGrid = (container, n) => {
@@ -267,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     document.addEventListener('keydown', (e) => {
-        // Space to skip current selection phase
+        // Space to skip Start/End and go to obstacles
         if (e.code === 'Space' && interactiveSection.style.display !== 'none') {
             if (state === 'SELECT_START') {
                  state = 'SELECT_END';

@@ -6,13 +6,6 @@
     --accent-hover: #2563eb;
     --border-color: #334155;
     
-    /* Interactive grid colors */
-    --cell-empty: #334155;
-    --cell-hover: #475569;
-    --cell-start: #22c55e;
-    --cell-end: #ef4444;
-    --cell-obstacle: #64748b;
-
     /* Result grid colors */
     --res-cell-bg: #ffffff;
     --res-cell-border: #0ea5e9;
@@ -51,7 +44,76 @@ h1 {
     color: #fff;
     font-weight: 700;
     letter-spacing: -0.5px;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Settings Panel & Sliders */
+.settings-panel {
+    background: #0f172a;
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.slider-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    flex: 1;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+.val-display {
+    font-weight: 700;
+    color: #38bdf8;
+}
+
+/* Custom Range Slider */
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+}
+input[type=range]:focus {
+    outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    margin-top: -6px;
+    box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+    transition: transform 0.1s, background 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #60a5fa;
+}
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: #334155;
+    border-radius: 3px;
 }
 
 .controls, .actions {
@@ -60,27 +122,6 @@ h1 {
     margin-bottom: 1.5rem;
     align-items: center;
     justify-content: center;
-}
-
-.result-actions {
-    margin-top: 2rem;
-}
-
-input[type="number"] {
-    background: var(--bg-color);
-    border: 1px solid var(--border-color);
-    color: white;
-    padding: 0.6rem;
-    border-radius: 8px;
-    width: 70px;
-    text-align: center;
-    font-size: 1rem;
-    outline: none;
-    transition: border-color 0.2s;
-}
-
-input[type="number"]:focus {
-    border-color: var(--accent);
 }
 
 button {
@@ -92,13 +133,11 @@ button {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
 }
 
 button:hover:not(:disabled) {
     background: var(--accent-hover);
     transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
 }
 
 button:active:not(:disabled) {
@@ -106,70 +145,67 @@ button:active:not(:disabled) {
 }
 
 button:disabled {
-    background: #475569;
-    color: #94a3b8;
-    cursor: not-allowed;
-    box-shadow: none;
-}
-
-#reset-btn {
-    background: #475569;
-    box-shadow: none;
-}
-#reset-btn:hover:not(:disabled) {
     background: #64748b;
+    cursor: not-allowed;
+    opacity: 0.7;
 }
 
 .instructions {
-    background: rgba(255, 255, 255, 0.05);
-    padding: 1rem 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 2rem;
-    width: 100%;
-    max-width: 800px;
-    text-align: center;
-    box-sizing: border-box;
     font-size: 1.1rem;
-    color: #cbd5e1;
-    border-left: 4px solid var(--accent);
+    color: #94a3b8;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    min-height: 1.5rem;
 }
 
 /* Interactive Grid */
-.grid-container {
-    display: grid;
-    gap: 0px; 
-}
-
 .interactive-grid {
-    gap: 6px;
+    display: grid;
+    gap: 4px;
+    background: var(--border-color);
+    padding: 6px;
+    border-radius: 12px;
     margin-bottom: 2rem;
+    margin-left: auto;
+    margin-right: auto;
+    width: fit-content;
 }
 
 .interactive-grid .cell {
-    width: 65px;
-    height: 65px;
-    background: var(--cell-empty);
-    border-radius: 12px;
+    width: 70px;
+    height: 70px;
+    background: #334155;
+    border-radius: 6px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
     transition: all 0.2s ease;
     user-select: none;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    color: var(--text-color);
 }
 
 .interactive-grid .cell:hover {
-    background: var(--cell-hover);
+    background: #475569;
     transform: scale(1.05);
-    z-index: 10;
 }
 
-.interactive-grid .cell.start { background: var(--cell-start) !important; color: white; box-shadow: 0 0 15px rgba(34, 197, 94, 0.4); }
-.interactive-grid .cell.end { background: var(--cell-end) !important; color: white; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
-.interactive-grid .cell.obstacle { background: var(--cell-obstacle) !important; cursor: not-allowed; }
-.interactive-grid .cell.obstacle:hover { transform: none; }
+.interactive-grid .cell.start {
+    background: #22c55e !important;
+    color: white;
+    font-weight: bold;
+}
 
+.interactive-grid .cell.end {
+    background: #ef4444 !important;
+    color: white;
+    font-weight: bold;
+}
+
+.interactive-grid .cell.obstacle {
+    background: #64748b !important;
+    border: 2px solid #475569;
+}
 
 /* Result Grids */
 .result-grids {
@@ -178,10 +214,11 @@ button:disabled {
     justify-content: center;
     width: 100%;
     flex-wrap: wrap;
-    background: #fff; /* Display on white background for the plot look */
+    background: #fff; 
     padding: 2rem;
     border-radius: 8px;
     color: #000;
+    margin-bottom: 2rem;
 }
 
 .result-box {
@@ -231,29 +268,49 @@ button:disabled {
 }
 
 .y-label {
-    height: 55px; /* Must match result-grid cell height */
+    height: 60px; /* matched to cell size */
+}
+.x-label {
+    width: 60px;
 }
 
-.x-label {
-    width: 55px; /* Must match result-grid cell width */
+.grid-container {
+    display: grid;
+    gap: 0; 
 }
 
 .result-grid {
-    gap: 0; 
-    border: 2px solid #0284c7;
+    border: 2px solid #000;
 }
 
 .result-grid .cell {
-    width: 55px;
-    height: 55px;
+    width: 60px;
+    height: 60px;
     background: var(--res-cell-bg);
-    border: 1px solid var(--res-cell-border);
+    border: 1px solid #7dd3fc;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     user-select: none;
     font-family: Arial, sans-serif;
     box-sizing: border-box;
+    position: relative;
+}
+
+.result-grid .cell.start {
+    background: #4ade80 !important; /* bright green */
+    border-color: #22c55e;
+}
+
+.result-grid .cell.end {
+    background: #ef4444 !important; /* bright red */
+    border-color: #dc2626;
+}
+
+.result-grid .cell.path-cell {
+    background: #86efac !important; /* soft green for path */
+    border-color: #4ade80;
 }
 
 .result-grid .cell.obstacle { 
@@ -261,34 +318,36 @@ button:disabled {
     border-color: var(--res-obstacle-border);
 }
 
-.result-grid .cell.end {
-    background: rgba(239, 68, 68, 0.15) !important; /* light red highlight for goal */
-    border-color: #f87171;
-}
-
 .cell-value {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 600;
     color: var(--res-cell-text);
-}
-
-.result-grid .cell.end .cell-value {
-    color: #991b1b;
-    font-weight: 700;
+    z-index: 2;
 }
 
 .cell-policy {
-    font-size: 1.4rem;
-    font-weight: bold;
-    color: var(--res-cell-text);
-}
-
-.result-grid .cell.end .cell-policy {
-    color: #991b1b;
-}
-
-.cell-policy.arrows {
     display: flex;
-    gap: 2px;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.result-grid .cell.start .cell-value,
+.result-grid .cell.start .cell-policy,
+.result-grid .cell.end .cell-value,
+.result-grid .cell.end .cell-policy {
+    color: #fff; /* white text for start/end points */
+}
+
+/* For non-path arrows */
+.faded-arrow {
+    color: #a1a1aa !important; /* grey faint */
+}
+.solid-arrow {
+    color: #0f172a !important; /* strong black */
+}
+.result-grid .cell.start .solid-arrow {
+    color: #fff !important;
 }
