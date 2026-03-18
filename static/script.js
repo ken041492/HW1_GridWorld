@@ -66,6 +66,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 cell.classList.add('cell');
                 cell.dataset.x = x;
                 cell.dataset.y = y;
+                cell.textContent = r * n + c + 1; // 從左到右，上到下編號
+                cell.style.fontSize = "1.2rem";
+                cell.style.fontWeight = "600";
                 cell.addEventListener('click', () => handleCellClick(x, y));
                 gridContainer.appendChild(cell);
             }
